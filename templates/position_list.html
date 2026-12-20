@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Positions</h3>
+  <a href="/positions/new/" class="btn btn-primary">+ Add</a>
+</div>
+<table class="table table-striped bg-white js-more">
+  <tr><th>Title</th><th>Department</th><th></th></tr>
+  {% for p in items %}
+  <tr>
+    <td>{{ p.title }}</td><td>{{ p.department }}</td>
+    <td class="text-end">
+      <a href="/positions/{{ p.pk }}/edit/" class="btn btn-sm btn-outline-primary">Edit</a>
+      <a href="/positions/{{ p.pk }}/delete/" class="btn btn-sm btn-outline-danger">Delete</a>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="3">No positions yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}
+</body>
+</html>

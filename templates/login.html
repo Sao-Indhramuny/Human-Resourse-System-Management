@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign in | HRMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { min-height: 100vh; background: #f4f6fb; }
+    .login-wrap { min-height: 100vh; }
+    .brand-panel { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #38bdf8 100%); color: #fff; }
+    .brand-panel .feature { display: flex; gap: .75rem; align-items: flex-start; margin-bottom: 1.1rem; }
+    .brand-panel .dot { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 36px;
+      background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 1.1rem; }
+    .logo { width: 56px; height: 56px; border-radius: 16px; background: #2563eb; color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 1.3rem;
+      box-shadow: 0 8px 20px rgba(37,99,235,.35); }
+    .login-card { max-width: 400px; width: 100%; }
+    .btn-google { background: #fff; border: 1px solid #dadce0; color: #3c4043; font-weight: 500;
+      padding: .75rem 1rem; border-radius: 10px; transition: box-shadow .15s, background .15s; }
+    .btn-google:hover { background: #f8f9fa; box-shadow: 0 2px 8px rgba(0,0,0,.12); color: #202124; }
+    .btn-google:disabled { opacity: .7; }
+    .btn-google:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .divider { display: flex; align-items: center; color: #9aa0a6; font-size: .8rem; margin: 1.25rem 0; }
+    .divider::before, .divider::after { content: ""; flex: 1; border-bottom: 1px solid #e5e7eb; }
+    .divider span { padding: 0 .75rem; }
+    .spinner-border-sm { width: 1rem; height: 1rem; border-width: .15em; }
+  </style>
+</head>
+<body>
+<div class="container-fluid">
+  <div class="row login-wrap">
+
+    <div class="col-lg-6 d-none d-lg-flex brand-panel align-items-center justify-content-center p-5">
+      <div style="max-width: 440px;">
+        <h1 class="fw-bold mb-2">HR Management System</h1>
+        <p class="mb-5 opacity-75">One place to manage your people, time off, attendance, and payroll.</p>
+        <div class="feature"><div class="dot">👥</div><div><b>Employees</b><br><span class="opacity-75">Departments, positions, and employment status</span></div></div>
+        <div class="feature"><div class="dot">📅</div><div><b>Leave</b><br><span class="opacity-75">Request and approve with a role-based workflow</span></div></div>
+        <div class="feature"><div class="dot">⏱️</div><div><b>Attendance</b><br><span class="opacity-75">Daily check-in and working hours</span></div></div>
+        <div class="feature"><div class="dot">💳</div><div><b>Payroll</b><br><span class="opacity-75">Payslips generated as PDF</span></div></div>
+      </div>
+    </div>
+
+    <div class="col-lg-6 d-flex align-items-center justify-content-center p-4">
+      <main class="login-card">
+        <div class="text-center mb-4">
+          <div class="logo mx-auto mb-3" aria-hidden="true">HR</div>
+          <h1 class="h3 fw-bold mb-1">Welcome back</h1>
+          <p class="text-muted mb-0">Sign in with your registered Google account</p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4">
+
+            {% if messages %}
+              {% for m in messages %}<div class="alert alert-{{ m.tags }} py-2 small">{{ m }}</div>{% endfor %}
+            {% endif %}
+
+            <noscript><div class="alert alert-warning small">JavaScript is required to sign in.</div></noscript>
+
+            <button id="googleBtn" type="button" class="btn btn-google w-100 d-flex align-items-center justify-content-center gap-2">
+              <svg id="gIcon" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/>
+                <path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/>
+                <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
+              </svg>
+              <span id="spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+              <span id="btnText">Sign in with Google</span>
+            </button>
+
+            <div id="msg" class="alert alert-danger py-2 small mt-3 d-none" role="alert" aria-live="assertive"></div>
+
+            <div class="divider"><span>Access is by invitation</span></div>
+            <p class="text-muted small text-center mb-0">
+              Only accounts registered by HR can sign in.<br>
+              Need access? Contact your HR administrator.
+            </p>
+          </div>
+        </div>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+          Signing in is recorded for security. &copy; HR Management System
+        </p>
+      </main>
+    </div>
+
+  </div>
+</div>
+
+{% csrf_token %}
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const app = initializeApp({{ firebase_config|safe }});
+  const auth = getAuth(app);
+  const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
+  const NEXT = "{{ next|escapejs }}";
+
+  const btn = document.getElementById("googleBtn");
+  const btnText = document.getElementById("btnText");
+  const spinner = document.getElementById("spinner");
+  const gIcon = document.getElementById("gIcon");
+  const msg = document.getElementById("msg");
+
+  const friendly = {
+    "auth/popup-closed-by-user": "The sign-in window was closed. Please try again.",
+    "auth/cancelled-popup-request": "Another sign-in window is already open.",
+    "auth/popup-blocked": "Your browser blocked the popup. Allow popups for this site and try again.",
+    "auth/network-request-failed": "Network error. Check your connection and try again.",
+    "auth/too-many-requests": "Too many attempts. Please wait a few minutes."
+  };
+
+  function showError(text) { msg.textContent = text; msg.classList.remove("d-none"); }
+  function setLoading(on) {
+    btn.disabled = on;
+    spinner.classList.toggle("d-none", !on);
+    gIcon.classList.toggle("d-none", on);
+    btnText.textContent = on ? "Signing in..." : "Sign in with Google";
+  }
+
+  btn.addEventListener("click", async () => {
+    msg.classList.add("d-none");
+    setLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      const result = await signInWithPopup(auth, provider);
+      const idToken = await result.user.getIdToken();
+
+      const res = await fetch("/auth/firebase-login/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify({ idToken, next: NEXT })
+      });
+      const data = await res.json();
+
+      await signOut(auth);              // Django session is the only session we keep
+      if (res.ok) {
+        window.location.replace(data.redirect || "/dashboard/");
+      } else {
+        showError(data.error || "Sign in failed.");
+        setLoading(false);
+      }
+    } catch (e) {
+      showError(friendly[e.code] || "Sign in failed. Please try again.");
+      setLoading(false);
+    }
+  });
+</script>
+</body>
+</html>

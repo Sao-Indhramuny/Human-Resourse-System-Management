@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    {% extends "base.html" %} {% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Audit Trail</h3>
+      <div class="d-flex gap-2">
+        <a href="/audit/?action=ACCESS_DENIED" class="btn btn-outline-danger"
+          >Authorization failures</a
+        >
+        <a href="/audit/?action=LOGIN_DENIED" class="btn btn-outline-warning"
+          >Denied logins</a
+        >
+        <a href="/audit/" class="btn btn-outline-secondary">All</a>
+      </div>
+    </div>
+
+    <form
+      method="get"
+      class="card card-body mb-3 d-flex flex-row gap-2 flex-wrap align-items-end"
+    >
+      <div>
+        <label class="form-label small">Action</label>
+        <select name="action" class="form-select">
+          <option value="">All actions</option>
+          {% for a in actions %}
+          <option
+            value="{{ a }}"
+            {%
+            if
+            a=""
+            ="sel_action"
+            %}selected{%
+            endif
+            %}
+          >
+            {{ a }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label small">User email</label>
+        <input
+          name="q"
+          value="{{ q }}"
+          class="form-control"
+          placeholder="Search email"
+        />
+      </div>
+      <div>
+        <label class="form-label small">Date</label>
+        <input type="date" name="date" value="{{ day }}" class="form-control" />
+      </div>
+      <button class="btn btn-primary">Filter</button>
+    </form>
+
+    <p class="text-muted small">
+      {{ page.paginator.count }} record(s). Total denied events on file: {{
+      denied_count }}.
+    </p>
+
+    <table class="table table-striped bg-white js-more">
+      <tr>
+        <th>Time</th>
+        <th>User</th>
+        <th>Action</th>
+        <th>Details</th>
+        <th>IP</th>
+      </tr>
+      {% for l in page %}
+      <tr>
+        <td class="text-nowrap">{{ l.created_at|date:"d M Y H:i:s" }}</td>
+        <td>{{ l.actor_email|default:"-" }}</td>
+        <td>
+          <span
+            class="badge {% if l.action == 'ACCESS_DENIED' or l.action == 'LOGIN_DENIED' %}bg-danger {% elif l.action == 'LOGIN_SUCCESS' %}bg-success {% else %}bg-secondary{% endif %}"
+            >{{ l.action }}</span
+          >
+        </td>
+        <td>{{ l.detail }}</td>
+        <td>{{ l.ip_address|default:"-" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5">No records match.</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <nav class="d-flex justify-content-between">
+      <div>
+        {% if page.has_previous %}
+        <a
+          class="btn btn-sm btn-outline-secondary"
+          href="?{{ querystring }}&page={{ page.previous_page_number }}"
+          >Previous</a
+        >
+        {% endif %}
+      </div>
+      <span class="small text-muted"
+        >Page {{ page.number }} of {{ page.paginator.num_pages }}</span
+      >
+      <div>
+        {% if page.has_next %}
+        <a
+          class="btn btn-sm btn-outline-secondary"
+          href="?{{ querystring }}&page={{ page.next_page_number }}"
+          >Next</a
+        >
+        {% endif %}
+      </div>
+    </nav>
+    {% endblock %}
+  </body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>{% if is_self %}My Attendance{% else %}Attendance: {{ person.full_name }}{% endif %}</h3>
+  <form method="get" class="d-flex gap-2">
+    <input type="month" name="month" value="{{ month_value }}" class="form-control">
+    <button class="btn btn-secondary">Go</button>
+  </form>
+</div>
+
+{% if is_self %}
+<div class="card card-body mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h5 class="mb-1">Today</h5>
+      {% if today_rec and today_rec.check_in %}
+        Checked in at <b>{{ today_rec.check_in|time:"H:i" }}</b>
+        {% if today_rec.status == "LATE" %}<span class="badge bg-warning text-dark">Late</span>{% endif %}
+        {% if today_rec.check_out %}
+          | Checked out at <b>{{ today_rec.check_out|time:"H:i" }}</b> | {{ today_rec.working_hours }} hours
+        {% endif %}
+      {% else %}
+        <span class="text-muted">You have not checked in yet.</span>
+      {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      {% if not today_rec %}
+        <form method="post" action="/attendance/check-in/">{% csrf_token %}
+          <button class="btn btn-success">Check in</button>
+        </form>
+      {% elif today_rec.check_in and not today_rec.check_out %}
+        <form method="post" action="/attendance/check-out/">{% csrf_token %}
+          <button class="btn btn-danger">Check out</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row mb-4 text-center">
+  <div class="col"><div class="card card-body"><h3>{{ summary.present }}</h3>Present</div></div>
+  <div class="col"><div class="card card-body"><h3>{{ summary.late }}</h3>Late</div></div>
+  <div class="col"><div class="card card-body"><h3>{{ summary.leave }}</h3>On leave</div></div>
+  <div class="col"><div class="card card-body"><h3>{{ summary.absent }}</h3>Absent</div></div>
+  <div class="col"><div class="card card-body"><h3>{{ summary.hours }}</h3>Total hours</div></div>
+  <div class="col"><div class="card card-body"><h3>{{ summary.overtime }}</h3>Overtime hrs</div></div>
+</div>
+
+<table class="table table-striped bg-white">
+  <tr><th>Date</th><th>Day</th><th>Status</th><th>Check in</th><th>Check out</th><th>Hours</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.date|date:"d M Y" }}</td>
+    <td>{{ r.date|date:"D" }}</td>
+    <td><span class="badge bg-{{ r.badge }}">{{ r.label }}</span></td>
+    <td>{{ r.rec.check_in|time:"H:i"|default:"-" }}</td>
+    <td>{{ r.rec.check_out|time:"H:i"|default:"-" }}</td>
+    <td>{% if r.rec %}{{ r.rec.working_hours }}{% else %}-{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% if not is_self %}<a href="/attendance/team/?month={{ month_value }}" class="btn btn-secondary">Back to team</a>{% endif %}
+{% endblock %}
+    
+</body>
+</html>

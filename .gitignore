@@ -1,0 +1,11 @@
+venv/
+.env
+serviceAccountKey.json
+__pycache__/
+*.pyc
+db.sqlite3
+sent_emails/
+smtp_test.py
+.vscode/
+.idea/
+*.log

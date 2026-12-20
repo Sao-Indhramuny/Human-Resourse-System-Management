@@ -1,0 +1,54 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 1.5cm; }
+  body { font-family: Helvetica; font-size: 11px; color: #222; }
+  h1 { font-size: 20px; margin: 0; color: #1e3a8a; }
+  h2 { font-size: 13px; margin: 14px 0 4px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { border: 1px solid #ccc; padding: 5px; text-align: left; }
+  th { background-color: #eef2ff; }
+  .r { text-align: right; }
+  .total td { font-weight: bold; background-color: #f3f4f6; }
+  .note { font-size: 9px; color: #555; margin-top: 12px; }
+  pre { font-family: Courier; font-size: 9px; background-color: #f7f7f7; padding: 6px; }
+</style>
+</head>
+<body>
+  <h1>PAYSLIP</h1>
+  <p>Period: <b>{{ period|date:"F Y" }}</b></p>
+
+  <table>
+    <tr><th>Employee</th><td>{{ ps.employee.full_name }}</td><th>Code</th><td>{{ ps.employee.employee_code }}</td></tr>
+    <tr><th>Department</th><td>{{ ps.employee.department }}</td><th>Position</th><td>{{ ps.employee.position.title }}</td></tr>
+    <tr><th>Email</th><td>{{ ps.employee.email }}</td><th>Days worked</th><td>{{ ps.days_worked }} of {{ cfg.working_days_per_month }}</td></tr>
+  </table>
+
+  <h2>Earnings</h2>
+  <table>
+    <tr><th>Description</th><th class="r">Amount</th></tr>
+    <tr><td>Monthly base salary</td><td class="r">{{ ps.base_salary }}</td></tr>
+    <tr><td>Overtime ({{ ps.overtime_hours }} hours)</td><td class="r">{{ ps.overtime_pay }}</td></tr>
+    <tr class="total"><td>Gross pay (after unpaid-day adjustment)</td><td class="r">{{ ps.gross_pay }}</td></tr>
+  </table>
+
+  <h2>Deductions</h2>
+  <table>
+    <tr><th>Description</th><th class="r">Amount</th></tr>
+    <tr><td>Social security ({{ ss_pct }}%)</td><td class="r">{{ ps.social_security }}</td></tr>
+    <tr><td>Tax ({{ tax_pct }}%)</td><td class="r">{{ ps.tax }}</td></tr>
+  </table>
+
+  <h2>Net pay</h2>
+  <table><tr class="total"><td>Net pay</td><td class="r">{{ ps.net_pay }}</td></tr></table>
+
+  <h2>How this was calculated</h2>
+  <pre>{{ ps.calculation_notes }}</pre>
+
+  <p class="note">
+    SAMPLE PAYROLL. Tax, social security, overtime, and working-day rules are CONFIGURABLE
+    (rule set: "{{ cfg.name }}") and are for demonstration only. They are not official tax rules.
+  </p>
+</body>
+</html>

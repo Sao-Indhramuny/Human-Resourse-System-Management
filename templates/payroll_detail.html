@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "base.html" %}
+{% block content %}
+<h3>Payroll {{ run.year }}-{{ run.month|stringformat:"02d" }}</h3>
+<p class="text-muted">Rules: {{ run.config.name }} (sample, configurable). Total net pay: <b>{{ total }}</b></p>
+
+<table class="table table-striped bg-white js-more">
+  <tr><th>Code</th><th>Name</th><th>Days worked</th><th>Basic</th><th>Overtime</th><th>Gross</th><th>Social sec.</th><th>Tax</th><th>Net</th><th></th></tr>
+  {% for p in slips %}
+  <tr>
+    <td>{{ p.employee.employee_code }}</td><td>{{ p.employee.full_name }}</td><td>{{ p.days_worked }}</td>
+    <td>{{ p.gross_pay|floatformat:2 }}</td><td>{{ p.overtime_pay }}</td><td>{{ p.gross_pay }}</td>
+    <td>{{ p.social_security }}</td><td>{{ p.tax }}</td><td><b>{{ p.net_pay }}</b></td>
+    <td class="text-end text-nowrap">
+      <a href="/payslips/{{ p.pk }}/pdf/" target="_blank" class="btn btn-sm btn-outline-primary">PDF</a>
+      <form method="post" action="/payslips/{{ p.pk }}/email/" class="d-inline">
+        {% csrf_token %}<button class="btn btn-sm btn-outline-success">Email</button>
+      </form>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="10">No payslips in this run.</td></tr>{% endfor %}
+</table>
+<a href="/payroll/" class="btn btn-secondary">Back</a>
+{% endblock %}
+</body>
+</html>

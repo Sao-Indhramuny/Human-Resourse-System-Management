@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Payroll</h3>
+  <a href="/payroll/config/" class="btn btn-outline-secondary">Edit payroll rules</a>
+</div>
+
+<form method="post" class="card card-body mb-4 d-flex flex-row gap-2 align-items-end flex-wrap">
+  {% csrf_token %}
+  <div>
+    <label class="form-label">Month</label>
+    <select name="month" class="form-select">
+      {% for n, name in months %}<option value="{{ n }}" {% if n == sel_month %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label">Year</label>
+    <input type="number" name="year" value="{{ sel_year }}" class="form-control">
+  </div>
+  <button class="btn btn-primary">Run payroll</button>
+</form>
+
+<table class="table table-striped bg-white js-more">
+  <tr><th>Period</th><th>Rules used</th><th>Created</th><th></th></tr>
+  {% for r in runs %}
+  <tr>
+    <td>{{ r.year }}-{{ r.month|stringformat:"02d" }}</td>
+    <td>{{ r.config.name }}</td>
+    <td>{{ r.created_at|date:"d M Y H:i" }}</td>
+    <td class="text-end">
+      <a href="/payroll/{{ r.pk }}/" class="btn btn-sm btn-outline-primary">Open</a>
+      <form method="post" action="/payroll/{{ r.pk }}/delete/" class="d-inline"
+            onsubmit="return confirm('Delete this payroll run and all its payslips?')">
+        {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="4">No payroll runs yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}
+    
+</body>
+</html>

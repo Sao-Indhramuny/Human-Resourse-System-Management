@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">My Payslips</h3>
+<table class="table table-striped bg-white js-more">
+  <tr><th>Period</th><th>Gross</th><th>Deductions</th><th>Net pay</th><th></th></tr>
+  {% for p in slips %}
+  <tr>
+    <td>{{ p.payroll_run.year }}-{{ p.payroll_run.month|stringformat:"02d" }}</td>
+    <td>{{ p.gross_pay }}</td>
+    <td>{{ p.social_security }} + {{ p.tax }}</td>
+    <td><b>{{ p.net_pay }}</b></td>
+    <td><a href="/payslips/{{ p.pk }}/pdf/" target="_blank" class="btn btn-sm btn-outline-primary">Download PDF</a></td>
+  </tr>
+  {% empty %}<tr><td colspan="5">No payslips yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}
+</body>
+</html>
